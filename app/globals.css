@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-title: var(--font-fredoka);
+  --font-sans: var(--font-figtree);
+}
+
+@theme {
+  --color-papel: #fbf6ec;
+  --color-areia: #f3ead8;
+  --color-lavanda: #ecebfb;
+  --color-tinta: #1f2340;
+  --color-tinta-2: #4b5070;
+  --color-verm: #e04a33;
+  --color-amar: #f4b223;
+  --color-verde: #2f9e57;
+  --color-azul: #2b6fd6;
+  --color-verm-e: #b3321e;
+  --color-amar-e: #8a5d00;
+  --color-verde-e: #1d7a43;
+  --color-azul-e: #2259b8;
+  --color-zap: #1b7f44;
+  --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  background: var(--color-papel);
+  color: var(--color-tinta);
+}
+
+body {
+  background: var(--color-papel);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  body { font-size: 18px; }
+}
+
+::selection { background: var(--color-amar); color: var(--color-tinta); }
+
+:focus-visible {
+  outline: 3px solid var(--color-azul);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Papel com pontinhos discretos, como folha de caderno de desenho */
+.papel-pontos {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-tinta) 9%, transparent) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+/* ---------- Entradas com a rolagem ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.8s var(--ease-suave), transform 0.8s var(--ease-suave);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+.reveal[data-in] { opacity: 1; transform: none; }
+.reveal-esq { transform: translateX(-36px); }
+.reveal-dir { transform: translateX(36px); }
+.reveal-pop { transform: scale(0.85) rotate(-4deg); }
+
+/* Título que sobe palavra por palavra */
+.palavras .p {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.palavras .p > span {
+  display: inline-block;
+  transform: translateY(110%) rotate(4deg);
+  transition: transform 0.9s var(--ease-suave);
+  transition-delay: calc(var(--w, 0) * 70ms + 120ms);
+}
+.palavras[data-in] .p > span { transform: none; }
+
+/* Sublinhado de giz de cera que se desenha */
+.giz { position: relative; white-space: nowrap; }
+.giz svg {
+  position: absolute;
+  left: -4%;
+  bottom: -0.18em;
+  width: 108%;
+  height: 0.42em;
+  overflow: visible;
+}
+.giz path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.1s var(--ease-suave) 0.9s;
+}
+[data-in] .giz path { stroke-dashoffset: 0; }
+
+/* No topo a entrada roda só com CSS, sem esperar o JavaScript (a primeira tela aparece mais rápido) */
+.ja .reveal { opacity: 1; transform: none; animation: surge 0.8s var(--ease-suave) backwards; animation-delay: calc(var(--i, 0) * 90ms + 150ms); }
+@keyframes surge { from { opacity: 0; transform: translateY(28px); } }
+.reveal.desliza { opacity: 1; }
+.ja .reveal.desliza { animation-name: desliza; }
+@keyframes desliza { from { transform: translateY(28px); } }
+.ja .palavras .p > span { transform: none; animation: palavra 0.9s var(--ease-suave) backwards; animation-delay: calc(var(--w, 0) * 70ms + 120ms); }
+@keyframes palavra { from { transform: translateY(110%) rotate(4deg); } }
+.ja .giz path { stroke-dashoffset: 0; animation: giz 1.1s var(--ease-suave) 0.9s backwards; }
+@keyframes giz { from { stroke-dashoffset: 1; } }
+
+/* ---------- Quebra-cabeça do topo ---------- */
+.peca-voa {
+  transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+  opacity: 0;
+  animation: encaixa 1.1s var(--ease-mola) forwards;
+  animation-delay: var(--atraso, 0s);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes encaixa {
+  0% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.peca-hover { transition: transform 0.45s var(--ease-mola), filter 0.3s; transform-box: fill-box; transform-origin: center; cursor: pointer; }
+.peca-hover:hover, .peca-hover:focus-visible { transform: translateY(-6px) scale(1.04); filter: drop-shadow(0 10px 12px rgb(31 35 64 / 0.22)); }
+
+.flutua { animation: flutua 6s ease-in-out infinite; animation-delay: var(--atraso, 0s); }
+@keyframes flutua {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 8deg)); }
+}
+
+/* ---------- Letreiro ---------- */
+.letreiro { display: flex; width: max-content; animation: corre 38s linear infinite; }
+.letreiro-wrap:hover .letreiro { animation-play-state: paused; }
+@keyframes corre { to { transform: translateX(-50%); } }
+
+/* ---------- Cartões de especialidade ---------- */
+.cartao { transition: transform 0.5s var(--ease-mola), box-shadow 0.4s, opacity 0.4s; }
+.cartao:hover { transform: translateY(-6px) rotate(-0.6deg); box-shadow: 0 18px 40px -18px rgb(31 35 64 / 0.35); }
+.cartao .encaixe { transition: transform 0.6s var(--ease-mola); }
+.cartao:hover .encaixe { transform: rotate(18deg) scale(1.12); }
+
+/* Chip que "salta" ao ser marcado */
+.chip { transition: background-color 0.25s, color 0.25s, border-color 0.25s, transform 0.4s var(--ease-mola); }
+.chip:active { transform: scale(0.94); }
+.chip[aria-pressed="true"] { animation: salta 0.45s var(--ease-mola); }
+@keyframes salta { 40% { transform: scale(1.08); } }
+
+.entra { animation: entra 0.6s var(--ease-mola) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes entra { from { opacity: 0; transform: translateY(14px) scale(0.92); } }
+
+/* ---------- Carrossel ---------- */
+.trilho { scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.trilho::-webkit-scrollbar { display: none; }
+.trilho > * { scroll-snap-align: start; }
+.trilho.arrastando { scroll-snap-type: none; cursor: grabbing; }
+
+/* ---------- Dúvidas ---------- */
+.sanfona { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--ease-suave); }
+.sanfona.aberta { grid-template-rows: 1fr; }
+.sanfona > div { overflow: hidden; }
+
+/* ---------- Botão flutuante ---------- */
+.pulso::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--color-zap);
+  animation: pulso 2.4s ease-out infinite;
+  z-index: -1;
+}
+@keyframes pulso { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.7); opacity: 0; } }
+
+.balao { animation: balao 0.6s var(--ease-mola) both; }
+@keyframes balao { from { opacity: 0; transform: translateY(10px) scale(0.8); } }
+
+/* ---------- Menu do celular ---------- */
+.menu-link { opacity: 0; transform: translateY(20px); transition: opacity 0.5s var(--ease-suave), transform 0.5s var(--ease-suave); transition-delay: calc(var(--i, 0) * 60ms + 100ms); }
+.menu-aberto .menu-link { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .reveal, .palavras .p > span, .menu-link { opacity: 1; transform: none; }
+  .giz path { stroke-dashoffset: 0; }
+  .letreiro { animation: none; }
+}
